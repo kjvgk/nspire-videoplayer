@@ -11,7 +11,7 @@ on:
       quality:
         description: "MPEG-1 quality (2=best, 10=balanced chess, 16=tiny)"
         required: false
-        default: "10"
+        default: "14"
       mode:
         description: "Scaling mode (fit, crop, stretch)"
         required: false
@@ -31,7 +31,7 @@ jobs:
 
       - name: Convert all videos in videos/
         env:
-          QUALITY: ${{ github.event.inputs.quality || '10' }}
+          QUALITY: ${{ github.event.inputs.quality || '14' }}
           MODE: ${{ github.event.inputs.mode || 'fit' }}
         run: |
           mkdir -p converted
