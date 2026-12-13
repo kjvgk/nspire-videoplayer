@@ -1,0 +1,29 @@
+name: Build TI-Nspire Player
+
+on:
+  push:
+    paths:
+      - "player/**"
+      - ".github/workflows/build-player.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Ndless SDK
+        uses: Ziyang-Bai/setup-ndless@v1
+
+      - name: Compile vidplayer.tns
+        working-directory: player
+        run: make
+
+      - name: Upload vidplayer.tns artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vidplayer-tns
+          path: player/vidplayer.tns
+          if-no-files-found: error
