@@ -54,7 +54,7 @@ def convert_video(
     bitrate: str | None = None,
     mode: str = "fit",
     srt_path: Path | None = None,
-    font_size: int = 15,
+    font_size: int = 17,
 ) -> None:
     if fps not in VALID_MPEG1_FPS:
         raise ValueError(f"MPEG-1 requires fps in {VALID_MPEG1_FPS}, got {fps}")
