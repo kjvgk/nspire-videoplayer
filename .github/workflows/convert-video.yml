@@ -1,0 +1,58 @@
+name: Convert Videos for TI-Nspire
+
+on:
+  push:
+    paths:
+      - "videos/**"
+      - "converter/**"
+      - ".github/workflows/convert-video.yml"
+  workflow_dispatch:
+    inputs:
+      quality:
+        description: "MPEG-1 quality (2=best, 10=balanced chess, 16=tiny)"
+        required: false
+        default: "10"
+      mode:
+        description: "Scaling mode (fit, crop, stretch)"
+        required: false
+        default: "fit"
+
+jobs:
+  convert:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg and subtitle fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+
+      - name: Convert all videos in videos/
+        env:
+          QUALITY: ${{ github.event.inputs.quality || '10' }}
+          MODE: ${{ github.event.inputs.mode || 'fit' }}
+        run: |
+          mkdir -p converted
+          shopt -s nullglob nocaseglob
+          count=0
+          for f in videos/*.mp4 videos/*.mkv videos/*.webm videos/*.mov videos/*.avi; do
+            base="$(basename "${f%.*}")"
+            # TI-Nspire prefers short alphanumeric filenames
+            clean="$(echo "$base" | tr ' ' '_' | tr -cd 'A-Za-z0-9_-')"
+            python3 converter/convert.py "$f" "converted/${clean}.mpg.tns" \
+              --quality "$QUALITY" \
+              --mode "$MODE"
+            count=$((count + 1))
+          done
+          if [ "$count" -eq 0 ]; then
+            echo "No video files found in videos/ — nothing to convert."
+          fi
+
+      - name: Upload converted .mpg.tns files
+        uses: actions/upload-artifact@v4
+        with:
+          name: ti-nspire-videos
+          path: converted/*.mpg.tns
+          if-no-files-found: ignore
